@@ -129,24 +129,25 @@ Every method takes an optional last argument `{ signal }` to cancel the request.
 
 ## MCP server
 
-The same feeds are also served as a remote MCP server at **`https://api.quorumz.com/mcp`** (streamable HTTP; being rolled out). Its tools are `search_quorums`, `list_alpha_events`, `list_news`, `get_quorum`, `get_article` and `sample_quorum` (free). Connect any MCP client to it and send the same API key as `Authorization: Bearer <key>`. x402 pay-per-call works on the HTTP routes, not on the MCP server.
+The same feeds are also served as a remote MCP server at **`https://api.quorumz.com/mcp`** (streamable HTTP), listed in the official MCP Registry as `com.quorumz.api/sense`. Its tools are `search_quorums`, `list_alpha_events`, `list_news`, `get_quorum`, `get_article` and `sample_quorum` (free). Connect any MCP client to it and send the same API key as `Authorization: Bearer <key>`. x402 pay-per-call works on the HTTP routes, not on the MCP server.
 
 ## Publishing
 
-For maintainers. `.github/workflows/publish.yml` publishes to npm, with provenance, when a GitHub release is published.
+For maintainers. Releases use [npm staged publishing](https://docs.npmjs.com/cli/v11/commands/npm-stage): CI stages each version, and it goes public only when a maintainer approves it with two-factor authentication.
 
 1. Set the version in `package.json` and `src/version.ts` (a test checks that they match) and merge to `main`.
-2. Create a GitHub release tagged `v<version>`, for example `v0.1.0`. The workflow checks the tag against `package.json`, runs the type check, the tests and the build, and runs `npm publish --provenance --access public`.
+2. Create a GitHub release tagged `v<version>`, for example `v0.1.0`. `.github/workflows/publish.yml` checks the tag against `package.json`, runs the type check, the tests and the build, and runs `npm stage publish --provenance --access public`. The log ends with `npm stage list`, which shows the stage id.
+3. Approve it from a machine where you're logged in to npm: `npm stage list @quorumz/ai-sdk`, then `npm stage approve <stage-id>` and enter your two-factor code. `npm stage download <stage-id>` fetches the tarball first if you want to inspect it; `npm stage reject <stage-id>` drops it.
 
-The first publish authenticates with an npm access token stored in the repository secret `NPM_TOKEN`. The token needs publish rights on the `@quorumz` scope.
+CI authenticates with a granular access token in the repository secret `NPM_TOKEN`. It can stage versions on the `@quorumz` scope but not publish them.
 
-To switch to [npm trusted publishing](https://docs.npmjs.com/trusted-publishers) once the package exists:
+To replace the token with [npm trusted publishing](https://docs.npmjs.com/trusted-publishers):
 
-1. On npmjs.com, open `@quorumz/ai-sdk` → Settings → Trusted publishing, and add GitHub Actions with organization `Quorumz`, repository `quorumz-js` and workflow `publish.yml`.
-2. In `publish.yml`, delete the `env:` block that sets `NODE_AUTH_TOKEN`. Keep `permissions: id-token: write`. npm then authenticates with the workflow's OIDC token and adds provenance automatically. This needs npm 11.5.1 or later, which Node 24 ships.
-3. Delete the `NPM_TOKEN` secret. Optionally, set the package to require two-factor authentication and disallow tokens.
+1. On npmjs.com, open `@quorumz/ai-sdk` → Settings → Trusted publishing, and add GitHub Actions with organization `Quorumz`, repository `quorumz-js` and workflow `publish.yml`. Allow staged publishing only, not direct publishing (`npm trust` `--allow-stage-publish`).
+2. In `publish.yml`, delete the `env:` block that sets `NODE_AUTH_TOKEN`. Keep `permissions: id-token: write`.
+3. Delete the `NPM_TOKEN` secret.
 
-`publishConfig.provenance` is `true`, so `npm publish` from a laptop fails: publish from the workflow.
+`publishConfig.provenance` is `true`, so publishing or staging from a laptop fails: release from the workflow.
 
 ## Development
 

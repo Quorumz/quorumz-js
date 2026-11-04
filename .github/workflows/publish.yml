@@ -1,7 +1,9 @@
 name: publish
 
-# Publishes to npm when a GitHub release is published. Tag the release with
-# the package.json version, e.g. v0.1.0.
+# Stages the package on npm when a GitHub release is published (npm staged
+# publishing): the version stays private until a maintainer approves it with
+# two-factor authentication, `npm stage approve <stage-id>`. Tag the release
+# with the package.json version, e.g. v0.1.0.
 on:
   release:
     types: [published]
@@ -20,6 +22,8 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
           cache: npm
+      # `npm stage` needs a newer CLI than Node 24 ships.
+      - run: npm install -g npm@11.21.1
       - run: npm ci
       - name: Check the release tag matches package.json
         run: |
@@ -31,9 +35,12 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - run: npm publish --provenance --access public
+      - name: Stage the version for a maintainer to approve
+        run: |
+          npm stage publish --provenance --access public
+          npm stage list @quorumz/ai-sdk
         env:
-          # First publish: an npm automation (or granular publish) token in the
-          # NPM_TOKEN repository secret. To switch to trusted publishing, see
+          # A granular token that can stage but not publish, in the NPM_TOKEN
+          # repository secret. To switch to trusted publishing, see
           # "Publishing" in README.md, then delete this env block and the secret.
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
