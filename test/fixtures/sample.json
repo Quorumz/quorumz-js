@@ -1,0 +1,99 @@
+{
+  "_comment": "GET https://api.quorumz.com/api/agent/v1/sample (2026-11-04).",
+  "stream": "quorum",
+  "filter": {
+    "world": true
+  },
+  "quorums": [
+    {
+      "quorum_id": "qrm_top_a0306c0af0ab4d44",
+      "headline": "Iran's Nuclear Program and International Relations",
+      "summary": "Discussions and concerns surrounding Iran's nuclear program, potential US actions, and international diplomatic efforts.",
+      "category": "conflict_war",
+      "countries": [
+        "AE",
+        "EG",
+        "IL",
+        "IR",
+        "JO",
+        "LB",
+        "PK",
+        "SA",
+        "SY"
+      ],
+      "support_count": 21,
+      "confidence": 0.6,
+      "is_alpha": false,
+      "updated_at": "2026-11-04T10:24:53.193786Z",
+      "viewpoints": [
+        {
+          "viewpoint_id": "qrm_op_cfce7011085d4000",
+          "label": "us_threatens_action_against_iran",
+          "summary": "The US, particularly under Trump, is considering or has taken action against Iran, with Iran vowing retaliation.",
+          "support_count": 10,
+          "support_by_source": {
+            "media": 0,
+            "socials": 10,
+            "iwitness": 0
+          },
+          "confidence": 0.4726,
+          "is_alpha": false
+        },
+        {
+          "viewpoint_id": "qrm_op_79b389fd0ae84847",
+          "label": "iran_vows_retaliation_to_attack",
+          "summary": "Iran warns that any attack, especially if US bases are used by aggressors, will result in a response beyond the origin of the attack.",
+          "support_count": 4,
+          "support_by_source": {
+            "media": 0,
+            "socials": 4,
+            "iwitness": 0
+          },
+          "confidence": 0.3172,
+          "is_alpha": false
+        },
+        {
+          "viewpoint_id": "qrm_op_980866cf5d5a45a0",
+          "label": "iran_rejects_war",
+          "summary": "Iran's parliament speaker states that US voters rejected war, and Tehran supports this message.",
+          "support_count": 3,
+          "support_by_source": {
+            "media": 0,
+            "socials": 3,
+            "iwitness": 0
+          },
+          "confidence": 0.2732,
+          "is_alpha": false
+        },
+        {
+          "viewpoint_id": "qrm_op_644db0c7dd5745eb",
+          "label": "iran_denies_nuclear_weapons",
+          "summary": "Iran denies possessing nuclear weapons and calls for diplomatic resolution to its nuclear program.",
+          "support_count": 2,
+          "support_by_source": {
+            "media": 0,
+            "socials": 2,
+            "iwitness": 0
+          },
+          "confidence": 0.2165,
+          "is_alpha": false
+        },
+        {
+          "viewpoint_id": "qrm_op_ea62965a291c4f16",
+          "label": "iran_nuclear_program_concerns",
+          "summary": "Concerns are raised about Iran's nuclear program and potential for a nuclear weapons breakout.",
+          "support_count": 2,
+          "support_by_source": {
+            "media": 0,
+            "socials": 2,
+            "iwitness": 0
+          },
+          "confidence": 0.2165,
+          "is_alpha": false
+        }
+      ],
+      "article_url": "https://sense.quorumz.com/quorum/qrm_top_a0306c0af0ab4d44"
+    }
+  ],
+  "next_cursor": "2026-11-04T10:24:53.193786Z|qrm_top_a0306c0af0ab4d44"
+}

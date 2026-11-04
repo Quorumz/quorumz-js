@@ -1,0 +1,65 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: node ${{ matrix.node }}, ai ${{ matrix.ai }}, zod ${{ matrix.zod }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { node: 22, ai: 5, zod: 3 }
+          - { node: 22, ai: 6, zod: 4 }
+          - { node: 22, ai: 7, zod: 4 }
+          - { node: 24, ai: 7, zod: 4 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - name: Use ai@${{ matrix.ai }} and zod@${{ matrix.zod }}
+        run: npm install --no-save ai@${{ matrix.ai }} zod@${{ matrix.zod }}
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run smoke
+
+  package:
+    name: package (types, contents, Node 18 install)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check the published files
+        run: npm pack --dry-run
+      - name: Check the types resolve for ESM, CJS and bundlers
+        run: npx --yes @arethetypeswrong/cli@0.18.5 --pack .
+      - run: npm pack
+      # The package supports Node 18 with ai 5 (ai 7 itself needs Node 22).
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 18
+      - name: Install the tarball in a fresh project on Node 18 and smoke test it
+        run: |
+          mkdir -p "$RUNNER_TEMP/consumer"
+          cp quorumz-ai-sdk-*.tgz scripts/smoke.mjs "$RUNNER_TEMP/consumer/"
+          cd "$RUNNER_TEMP/consumer"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund ./quorumz-ai-sdk-*.tgz ai@5 zod@3
+          node --version
+          node smoke.mjs

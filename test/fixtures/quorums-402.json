@@ -1,0 +1,186 @@
+{
+  "_comment": "The 402 answered live by GET https://api.quorumz.com/api/agent/v1/quorums?limit=1 with no key (2026-11-04).",
+  "payment_required_header": "eyJ4NDAyVmVyc2lvbiI6MiwicmVzb3VyY2UiOnsidXJsIjoiaHR0cHM6Ly9hcGkucXVvcnVtei5jb20vYXBpL2FnZW50L3YxL3F1b3J1bXMiLCJkZXNjcmlwdGlvbiI6Ik9uZSBzdG9yeSwgdGhlIHZpZXdwb2ludHMgYmVpbmcgZXhwcmVzc2VkLCBhbmQgdGhlIHBvc3RzIHN1cHBvcnRpbmcgZWFjaCB2aWV3cG9pbnQuIiwibWltZVR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwic2VydmljZU5hbWUiOiJRdW9ydW16IiwidGFncyI6WyJuZXdzIiwicXVvcnVtIiwiZ2VvcG9saXRpY3MiXSwiaWNvblVybCI6Imh0dHBzOi8vc2Vuc2UucXVvcnVtei5jb20vYnJhbmQvcXVvcnVtei10aWxlLTUxMi5wbmcifSwiYWNjZXB0cyI6W3sic2NoZW1lIjoiZXhhY3QiLCJuZXR3b3JrIjoiZWlwMTU1Ojg0NTMiLCJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHg4MzM1ODlmQ0Q2ZURiNkUwOGY0YzdDMzJENGY3MWI1NGJkQTAyOTEzIiwicGF5VG8iOiIweDljZTkyOTUzZDMzMjM3YWYwNjFjNmIxYWEyOWM1OTdjODY1NmI1NDciLCJtYXhUaW1lb3V0U2Vjb25kcyI6MzAwLCJleHRyYSI6eyJuYW1lIjoiVVNEIENvaW4iLCJ2ZXJzaW9uIjoiMiJ9fSx7InNjaGVtZSI6ImV4YWN0IiwibmV0d29yayI6ImVpcDE1NToxMzciLCJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgzYzQ5OWM1NDJjRUY1RTM4MTFlMTE5MmNlNzBkOGNDMDNkNWMzMzU5IiwicGF5VG8iOiIweDljZTkyOTUzZDMzMjM3YWYwNjFjNmIxYWEyOWM1OTdjODY1NmI1NDciLCJtYXhUaW1lb3V0U2Vjb25kcyI6MzAwLCJleHRyYSI6eyJuYW1lIjoiVVNEIENvaW4iLCJ2ZXJzaW9uIjoiMiJ9fSx7InNjaGVtZSI6ImV4YWN0IiwibmV0d29yayI6ImVpcDE1NTo0MjE2MSIsImFtb3VudCI6IjEwMDAwIiwiYXNzZXQiOiIweGFmODhkMDY1ZTc3YzhjQzIyMzkzMjdDNUVEYjNBNDMyMjY4ZTU4MzEiLCJwYXlUbyI6IjB4OWNlOTI5NTNkMzMyMzdhZjA2MWM2YjFhYTI5YzU5N2M4NjU2YjU0NyIsIm1heFRpbWVvdXRTZWNvbmRzIjozMDAsImV4dHJhIjp7Im5hbWUiOiJVU0QgQ29pbiIsInZlcnNpb24iOiIyIn19XSwiZXh0ZW5zaW9ucyI6eyJiYXphYXIiOnsiaW5mbyI6eyJpbnB1dCI6eyJ0eXBlIjoiaHR0cCIsIm1ldGhvZCI6IkdFVCIsInF1ZXJ5UGFyYW1zIjp7ImNvdW50cnkiOiIiLCJsaW1pdCI6IjEifX0sIm91dHB1dCI6eyJ0eXBlIjoianNvbiIsImV4YW1wbGUiOnsic3RyZWFtIjoicXVvcnVtIiwiZmlsdGVyIjp7ImNvdW50cnkiOiJMQiJ9LCJxdW9ydW1zIjpbeyJxdW9ydW1faWQiOiJxcm1fN2MxZSIsImhlYWRsaW5lIjoiQm9yZGVyIGNyb3NzaW5nIGNsb3NlZCBhZnRlciBmbG9vZCBkYW1hZ2UiLCJzdW1tYXJ5IjoiVHdvIHJlYWRpbmdzIG9mIHRoZSBjbG9zdXJlOiBhIHNob3J0IHJlcGFpciBvciBhIGxvbmcgZGl2ZXJzaW9uIG9mIGZyZWlnaHQuIiwiY2F0ZWdvcnkiOiJpbmZyYXN0cnVjdHVyZSIsImNvdW50cmllcyI6WyJMQiJdLCJzdXBwb3J0X2NvdW50Ijo1NSwiY29uZmlkZW5jZSI6MC42OCwiaXNfYWxwaGEiOnRydWUsInVwZGF0ZWRfYXQiOiIyMDI2LTEwLTI3VDA5OjQwOjAwWiIsInZpZXdwb2ludHMiOlt7InZpZXdwb2ludF9pZCI6Im9wbl84ZjJjIiwibGFiZWwiOiJUaGUgY2xvc3VyZSBpcyB0ZW1wb3JhcnkiLCJzdW1tYXJ5IjoiT2ZmaWNpYWxzIGFuZCBsb2NhbCBvdXRsZXRzIHNheSB0aGUgY3Jvc3NpbmcgcmVvcGVucyBvbmNlIHJlcGFpcnMgZmluaXNoLiIsInN1cHBvcnRfY291bnQiOjM4LCJzdXBwb3J0X2J5X3NvdXJjZSI6eyJtZWRpYSI6MTEsInNvY2lhbHMiOjI1LCJpd2l0bmVzcyI6Mn0sImNvbmZpZGVuY2UiOjAuNzQsImlzX2FscGhhIjpmYWxzZX0seyJ2aWV3cG9pbnRfaWQiOiJvcG5fOGYyZCIsImxhYmVsIjoiVHJhZmZpYyBpcyBiZWluZyBkaXZlcnRlZCBmb3Igd2Vla3MiLCJzdW1tYXJ5IjoiRnJlaWdodCBvcGVyYXRvcnMgcmVwb3J0IHJlcm91dGVkIHNoaXBtZW50cyBhbmQgbG9uZ2VyIHdhaXRzLiIsInN1cHBvcnRfY291bnQiOjE3LCJzdXBwb3J0X2J5X3NvdXJjZSI6eyJtZWRpYSI6Mywic29jaWFscyI6MTQsIml3aXRuZXNzIjowfSwiY29uZmlkZW5jZSI6MC40MSwiaXNfYWxwaGEiOnRydWV9XSwiYXJ0aWNsZV91cmwiOiJodHRwczovL3NlbnNlLnF1b3J1bXouY29tL3F1b3J1bS9xcm1fN2MxZSJ9XSwibmV4dF9jdXJzb3IiOiJjXzIwMjYtMTAtMjdUMDk6NDA6MDBaX3FybV83YzFlIn19fSwic2NoZW1hIjp7IiRzY2hlbWEiOiJodHRwczovL2pzb24tc2NoZW1hLm9yZy9kcmFmdC8yMDIwLTEyL3NjaGVtYSIsInR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7ImlucHV0Ijp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InR5cGUiOnsidHlwZSI6InN0cmluZyIsImNvbnN0IjoiaHR0cCJ9LCJtZXRob2QiOnsidHlwZSI6InN0cmluZyIsImVudW0iOlsiR0VUIl19LCJxdWVyeVBhcmFtcyI6eyJ0eXBlIjoib2JqZWN0IiwicHJvcGVydGllcyI6eyJjb3VudHJ5Ijp7InR5cGUiOiJzdHJpbmcifSwibGltaXQiOnsidHlwZSI6InN0cmluZyJ9fX19LCJyZXF1aXJlZCI6WyJ0eXBlIiwibWV0aG9kIl19LCJvdXRwdXQiOnsidHlwZSI6Im9iamVjdCIsInByb3BlcnRpZXMiOnsidHlwZSI6eyJ0eXBlIjoic3RyaW5nIn0sImV4YW1wbGUiOnsidHlwZSI6Im9iamVjdCJ9fSwicmVxdWlyZWQiOlsidHlwZSJdfX0sInJlcXVpcmVkIjpbImlucHV0Il19fX0sImVycm9yIjoiUEFZTUVOVC1TSUdOQVRVUkUgaGVhZGVyIGlzIHJlcXVpcmVkIiwiYWx0ZXJuYXRpdmVzIjp7ImFwaV9rZXkiOnsic2lnbnVwIjoiaHR0cHM6Ly9zZW5zZS5xdW9ydW16LmNvbS9hZ2VudHMva2V5cyIsInBheV93aXRoIjoiY3JlZGl0IGNhcmQgb3IgUGF5UGFsIiwiZnJlZV90cmlhbCI6InRoZSBmaXJzdCAxMDAgY2FsbHMgb3ZlciA3IGRheXMifX19",
+  "body": {
+    "x402Version": 2,
+    "resource": {
+      "url": "https://api.quorumz.com/api/agent/v1/quorums",
+      "description": "One story, the viewpoints being expressed, and the posts supporting each viewpoint.",
+      "mimeType": "application/json",
+      "serviceName": "Quorumz",
+      "tags": [
+        "news",
+        "quorum",
+        "geopolitics"
+      ],
+      "iconUrl": "https://sense.quorumz.com/brand/quorumz-tile-512.png"
+    },
+    "accepts": [
+      {
+        "scheme": "exact",
+        "network": "eip155:8453",
+        "amount": "10000",
+        "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "payTo": "0x9ce92953d33237af061c6b1aa29c597c8656b547",
+        "maxTimeoutSeconds": 300,
+        "extra": {
+          "name": "USD Coin",
+          "version": "2"
+        }
+      },
+      {
+        "scheme": "exact",
+        "network": "eip155:137",
+        "amount": "10000",
+        "asset": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+        "payTo": "0x9ce92953d33237af061c6b1aa29c597c8656b547",
+        "maxTimeoutSeconds": 300,
+        "extra": {
+          "name": "USD Coin",
+          "version": "2"
+        }
+      },
+      {
+        "scheme": "exact",
+        "network": "eip155:42161",
+        "amount": "10000",
+        "asset": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+        "payTo": "0x9ce92953d33237af061c6b1aa29c597c8656b547",
+        "maxTimeoutSeconds": 300,
+        "extra": {
+          "name": "USD Coin",
+          "version": "2"
+        }
+      }
+    ],
+    "extensions": {
+      "bazaar": {
+        "info": {
+          "input": {
+            "type": "http",
+            "method": "GET",
+            "queryParams": {
+              "country": "",
+              "limit": "1"
+            }
+          },
+          "output": {
+            "type": "json",
+            "example": {
+              "stream": "quorum",
+              "filter": {
+                "country": "LB"
+              },
+              "quorums": [
+                {
+                  "quorum_id": "qrm_7c1e",
+                  "headline": "Border crossing closed after flood damage",
+                  "summary": "Two readings of the closure: a short repair or a long diversion of freight.",
+                  "category": "infrastructure",
+                  "countries": [
+                    "LB"
+                  ],
+                  "support_count": 55,
+                  "confidence": 0.68,
+                  "is_alpha": true,
+                  "updated_at": "2026-10-27T09:40:00Z",
+                  "viewpoints": [
+                    {
+                      "viewpoint_id": "opn_8f2c",
+                      "label": "The closure is temporary",
+                      "summary": "Officials and local outlets say the crossing reopens once repairs finish.",
+                      "support_count": 38,
+                      "support_by_source": {
+                        "media": 11,
+                        "socials": 25,
+                        "iwitness": 2
+                      },
+                      "confidence": 0.74,
+                      "is_alpha": false
+                    },
+                    {
+                      "viewpoint_id": "opn_8f2d",
+                      "label": "Traffic is being diverted for weeks",
+                      "summary": "Freight operators report rerouted shipments and longer waits.",
+                      "support_count": 17,
+                      "support_by_source": {
+                        "media": 3,
+                        "socials": 14,
+                        "iwitness": 0
+                      },
+                      "confidence": 0.41,
+                      "is_alpha": true
+                    }
+                  ],
+                  "article_url": "https://sense.quorumz.com/quorum/qrm_7c1e"
+                }
+              ],
+              "next_cursor": "c_2026-10-27T09:40:00Z_qrm_7c1e"
+            }
+          }
+        },
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "http"
+                },
+                "method": {
+                  "type": "string",
+                  "enum": [
+                    "GET"
+                  ]
+                },
+                "queryParams": {
+                  "type": "object",
+                  "properties": {
+                    "country": {
+                      "type": "string"
+                    },
+                    "limit": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "required": [
+                "type",
+                "method"
+              ]
+            },
+            "output": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "example": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            }
+          },
+          "required": [
+            "input"
+          ]
+        }
+      }
+    },
+    "error": "PAYMENT-SIGNATURE header is required",
+    "alternatives": {
+      "api_key": {
+        "signup": "https://sense.quorumz.com/agents/keys",
+        "pay_with": "credit card or PayPal",
+        "free_trial": "the first 100 calls over 7 days"
+      }
+    }
+  }
+}

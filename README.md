@@ -1,0 +1,175 @@
+# @quorumz/ai-sdk
+
+[Vercel AI SDK](https://ai-sdk.dev) tools for the [Sense by Quorumz](https://sense.quorumz.com/agents) agent API.
+
+Quorumz is geo-tagged world news in which each story is a **quorum**: the distinct viewpoints being expressed about it. Each viewpoint carries a summary and a `support_count`, split into media, social and on-the-ground (iWitness) posts. **Alpha** events flag stories that are ahead of the wider press. **News** events are articles, each with its quorums.
+
+```bash
+npm install @quorumz/ai-sdk ai zod
+```
+
+It works with `ai` 5, 6 and 7 and `zod` 3.25+ or 4, from ESM or CommonJS, on Node 18 or later (`ai` 7 itself needs Node 22). It has no other dependencies.
+
+## Paying for calls
+
+The sample is free. Every other route is paid per item returned. An empty page is free, and a missing quorum or article (404) is not charged. You can pay in two ways.
+
+**1. An API key, paid by card.** Sign up at **https://sense.quorumz.com/agents/keys**. Sign-in is by email, and no card is needed for the trial. The key comes with a free 7-day trial of 100 calls. After that, calls are paid from credits you buy by card or PayPal on the same page. Set the `QUORUMZ_API_KEY` environment variable or pass `quorumzTools({ apiKey })`. The key is sent as `Authorization: Bearer <key>`.
+
+**2. x402, in USDC, over plain HTTP.** No account is needed. A call without a key answers HTTP 402 with an x402 v2 challenge in the `PAYMENT-REQUIRED` header. To pay, sign one of its `accepts` (USDC on Base, Polygon or Arbitrum) and retry the same URL with `PAYMENT-SIGNATURE`. **This package does not sign x402 payments; it uses API keys only.** To pay per call, call the REST routes below with an x402 client (see [docs.x402.org](https://docs.x402.org)), or use the Python client's `X402Payer` (`pip install "quorumz[x402]"`).
+
+| Tool | Route | Price |
+|---|---|---|
+| `sampleQuorum` | `GET /api/agent/v1/sample` | free, no key |
+| `searchQuorums` | `GET /api/agent/v1/quorums` | $0.01 per quorum |
+| `listAlphaEvents` | `GET /api/agent/v1/events?stream=alpha` | $0.02 per event |
+| `listNews` | `GET /api/agent/v1/events?stream=news` | $0.005 per article |
+| `getQuorum` | `GET /api/agent/v1/quorums/{id}` | $0.01 |
+| `getArticle` | `GET /api/agent/v1/articles/{id}` | $0.005 |
+
+Every tool's description states its price, so the model can see it. Lists return 1 item unless the model asks for more (`limit` is at most 50).
+
+## Example: `generateText` with Claude
+
+```bash
+npm install @quorumz/ai-sdk ai zod @ai-sdk/anthropic
+export QUORUMZ_API_KEY=qz_pk_live_...   # from https://sense.quorumz.com/agents/keys
+export ANTHROPIC_API_KEY=...
+```
+
+```ts
+import { anthropic } from "@ai-sdk/anthropic";
+import { generateText, stepCountIs } from "ai";
+import { quorumzTools } from "@quorumz/ai-sdk";
+
+const { text } = await generateText({
+  model: anthropic("claude-opus-5-5"),
+  tools: quorumzTools(), // reads QUORUMZ_API_KEY
+  stopWhen: stepCountIs(5),
+  prompt: "What are people saying about Lebanon right now? Give each viewpoint and how many posts support it.",
+});
+
+console.log(text);
+```
+
+Any AI SDK model works the same way, for example an OpenAI model through `@ai-sdk/openai`. The same tools work with `streamText` and with agents.
+
+To offer only some of the tools, pick them by name:
+
+```ts
+const { searchQuorums, listAlphaEvents, sampleQuorum } = quorumzTools();
+
+await generateText({ model, tools: { searchQuorums, listAlphaEvents, sampleQuorum }, prompt });
+```
+
+`quorumzTools(options)` takes `apiKey`, `baseUrl` (default `https://api.quorumz.com`, or `QUORUMZ_BASE_URL`), `fetch` and `timeoutMs` (default 30 000).
+
+## Errors
+
+An error the API answers is thrown from the tool's `execute`. The AI SDK turns it into a `tool-error` and sends its message to the model as the tool's result. The messages say what to do: with no key, the model reads "Payment required. This call costs $0.01. Get an API key at https://sense.quorumz.com/agents/keys …", so it can tell its user how to get access.
+
+| Class | When | Fields |
+|---|---|---|
+| `PaymentRequiredError` | 401 (key rejected) or 402 (no key, or no free calls or credits left) | `status`, `reason`, `priceUsd`, `keysUrl`, `paymentRequired` (the decoded x402 challenge) |
+| `RateLimitError` | 429 | `retryAfter` (seconds) |
+| `NotFoundError` | 404, not charged | |
+| `APIError` | any other HTTP error; the base class of the three above | `status`, `body` |
+| `QuorumzError` | the base class of everything; also a timeout | |
+
+To act on them in your code, read the steps:
+
+```ts
+import { PaymentRequiredError } from "@quorumz/ai-sdk";
+
+const result = await generateText({ model, tools: quorumzTools(), prompt });
+for (const part of result.steps.flatMap((step) => step.content)) {
+  if (part.type === "tool-error" && part.error instanceof PaymentRequiredError) {
+    console.log("Needs a key or credits:", part.error.keysUrl);
+  }
+}
+```
+
+Network failures are thrown by `fetch` unchanged.
+
+## The client
+
+The tools wrap a small typed client, which you can use on its own:
+
+```ts
+import { QuorumzClient } from "@quorumz/ai-sdk";
+
+const qz = new QuorumzClient(); // same options as quorumzTools()
+
+const page = await qz.quorums({ country: "LB", limit: 3 });
+for (const quorum of page.quorums) {
+  console.log(quorum.headline);
+  for (const view of quorum.viewpoints) {
+    const { media, socials, iwitness } = view.support_by_source;
+    console.log(`  ${view.label}: ${view.support_count} posts (media ${media}, social ${socials}, iWitness ${iwitness})`);
+  }
+}
+
+// Alpha signals, narrowed to a geohash cell (precision 3 to 5); page with next_cursor.
+let cursor: string | undefined;
+for (let i = 0; i < 3; i++) { // each page is charged, so cap the pages
+  const alpha = await qz.events({ country: "UA", cell: "u8vx", limit: 10, cursor });
+  for (const event of alpha.events) console.log(event.detected_at, event.alpha_kind, event.rationale);
+  if (!alpha.next_cursor) break;
+  cursor = alpha.next_cursor;
+}
+
+const news = await qz.events({ stream: "news", country: "IL", limit: 5 });
+const article = await qz.article(news.events[0]!.id);
+const quorum = await qz.quorum(page.quorums[0]!.quorum_id);
+const sample = await qz.sample();   // free
+const catalog = await qz.catalog(); // free
+```
+
+Every method takes an optional last argument `{ signal }` to cancel the request. The tools pass the AI SDK's `abortSignal` through.
+
+## MCP server
+
+The same feeds are also served as a remote MCP server at **`https://api.quorumz.com/mcp`** (streamable HTTP; being rolled out). Its tools are `search_quorums`, `list_alpha_events`, `list_news`, `get_quorum`, `get_article` and `sample_quorum` (free). Connect any MCP client to it and send the same API key as `Authorization: Bearer <key>`. x402 pay-per-call works on the HTTP routes, not on the MCP server.
+
+## Publishing
+
+For maintainers. `.github/workflows/publish.yml` publishes to npm, with provenance, when a GitHub release is published.
+
+1. Set the version in `package.json` and `src/version.ts` (a test checks that they match) and merge to `main`.
+2. Create a GitHub release tagged `v<version>`, for example `v0.1.0`. The workflow checks the tag against `package.json`, runs the type check, the tests and the build, and runs `npm publish --provenance --access public`.
+
+The first publish authenticates with an npm access token stored in the repository secret `NPM_TOKEN`. The token needs publish rights on the `@quorumz` scope.
+
+To switch to [npm trusted publishing](https://docs.npmjs.com/trusted-publishers) once the package exists:
+
+1. On npmjs.com, open `@quorumz/ai-sdk` → Settings → Trusted publishing, and add GitHub Actions with organization `Quorumz`, repository `quorumz-js` and workflow `publish.yml`.
+2. In `publish.yml`, delete the `env:` block that sets `NODE_AUTH_TOKEN`. Keep `permissions: id-token: write`. npm then authenticates with the workflow's OIDC token and adds provenance automatically. This needs npm 11.5.1 or later, which Node 24 ships.
+3. Delete the `NPM_TOKEN` secret. Optionally, set the package to require two-factor authentication and disallow tokens.
+
+`publishConfig.provenance` is `true`, so `npm publish` from a laptop fails: publish from the workflow.
+
+## Development
+
+```bash
+npm ci
+npm test            # vitest, with a fake fetch; no network
+npm run typecheck   # tsc --noEmit
+npm run build       # tsup: ESM, CJS and .d.ts in dist/
+npm run smoke -- --live   # the built package against the live API, with no key
+```
+
+## Links
+
+- Agent API docs: https://sense.quorumz.com/agents/docs
+- Get an API key: https://sense.quorumz.com/agents/keys
+- OpenAPI: https://api.quorumz.com/openapi.json
+- Free sample: https://api.quorumz.com/api/agent/v1/sample
+- x402 discovery: https://api.quorumz.com/.well-known/x402
+- Machine summary: https://sense.quorumz.com/llms.txt
+- Python client: `pip install quorumz`
+- x402 protocol: https://docs.x402.org
+- Support: support@quorumz.com
+
+## License
+
+MIT

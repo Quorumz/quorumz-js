@@ -1,0 +1,39 @@
+name: publish
+
+# Publishes to npm when a GitHub release is published. Tag the release with
+# the package.json version, e.g. v0.1.0.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write # npm provenance (and trusted publishing, once enabled)
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
+      - name: Check the release tag matches package.json
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
+            echo "Release tag $GITHUB_REF_NAME does not match package.json version $version" >&2
+            exit 1
+          fi
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm publish --provenance --access public
+        env:
+          # First publish: an npm automation (or granular publish) token in the
+          # NPM_TOKEN repository secret. To switch to trusted publishing, see
+          # "Publishing" in README.md, then delete this env block and the secret.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
