@@ -19,13 +19,13 @@ for (const name of EXPORTS) {
 }
 assert.equal(esm.VERSION, cjs.VERSION);
 
-const TOOLS = ["searchQuorums", "listAlphaEvents", "listNews", "getQuorum", "getArticle", "sampleQuorum"];
+const TOOLS = ["searchQuorums", "listAlphaEvents", "listNews", "getQuorum", "getArticle", "sampleQuorum", "listGoodNews"];
 for (const mod of [esm, cjs]) {
-  const tools = mod.quorumzTools({
-    apiKey: "",
-    fetch: async () => new Response(JSON.stringify({ stream: "quorum", quorums: [], next_cursor: null })),
-  });
+  const fetch = async () => new Response(JSON.stringify({ stream: "quorum", quorums: [], next_cursor: null }));
+  const tools = mod.quorumzTools({ apiKey: "", fetch });
   assert.deepEqual(Object.keys(tools).sort(), [...TOOLS].sort());
+  const all = mod.quorumzTools({ apiKey: "", fetch, researchAgents: true });
+  assert.equal(Object.keys(all).length, TOOLS.length + mod.AGENT_TOOL_SPECS.length - 1, "research-agent tools on request");
   const page = await tools.sampleQuorum.execute({});
   assert.deepEqual(page.quorums, []);
 }

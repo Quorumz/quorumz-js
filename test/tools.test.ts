@@ -31,8 +31,8 @@ async function schemaOf(tools: QuorumzTools, name: keyof QuorumzTools) {
 describe("quorumzTools()", () => {
   const tools = quorumzTools({ apiKey: "qz_pk_live_abc", fetch: fakeFetch().fetch });
 
-  it("returns the six tools", () => {
-    expect(Object.keys(tools).sort()).toEqual([...NAMES].sort());
+  it("returns the six news tools and the generated ones", () => {
+    expect(Object.keys(tools).sort()).toEqual([...NAMES, "listGoodNews"].sort());
     for (const name of NAMES) {
       const tool = tools[name as keyof QuorumzTools];
       expect(typeof tool.execute).toBe("function");

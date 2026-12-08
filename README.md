@@ -2,7 +2,9 @@
 
 [Vercel AI SDK](https://ai-sdk.dev) tools for the [Sense by Quorumz](https://sense.quorumz.com/agents) agent API.
 
-Quorumz is geo-tagged world news in which each story is a **quorum**: the distinct viewpoints being expressed about it. Each viewpoint carries a summary and a `support_count`, split into media, social and on-the-ground (iWitness) posts. **Alpha** events flag stories that are ahead of the wider press. **News** events are articles, each with its quorums.
+Quorumz is geo-tagged world news in which each story is a **quorum**: the distinct viewpoints being expressed about it. Each viewpoint carries a summary and a `support_count`, split into media, social and on-the-ground (iWitness) posts. **Alpha** events flag stories that are ahead of the wider press. **News** events are articles, each with its quorums. **Good news** is stories of kindness, rescue and recovery, with place and source.
+
+**Research agents** watch what one person wants followed (places, topics, people, accounts) on a schedule and report what changed by email or webhook. People can also list them in a market for others to subscribe to. With `quorumzTools({ researchAgents: true })` the package has the same 25 tools as the Quorumz MCP server. By default it returns the 7 that only read: the news tools and `listGoodNews`.
 
 ```bash
 npm install @quorumz/ai-sdk ai zod
@@ -14,7 +16,7 @@ It works with `ai` 5, 6 and 7 and `zod` 3.25+ or 4, from ESM or CommonJS, on Nod
 
 The sample is free. Every other route is paid per item returned. An empty page is free, and a missing quorum or article (404) is not charged. You can pay in two ways.
 
-**1. An API key, paid by card.** Sign up at **https://sense.quorumz.com/agents/keys**. Sign-in is by email, and no card is needed for the trial. The key comes with a free 7-day trial of 100 calls. After that, calls are paid from credits you buy by card or PayPal on the same page. Set the `QUORUMZ_API_KEY` environment variable or pass `quorumzTools({ apiKey })`. The key is sent as `Authorization: Bearer <key>`.
+**1. An API key, paid by card.** Sign up at **https://sense.quorumz.com/agents/keys**. Sign-in is by email. The key comes with **$30 of free credit**, with no card needed. After that, calls are paid from credits you buy by card or PayPal on the same page. Set the `QUORUMZ_API_KEY` environment variable or pass `quorumzTools({ apiKey })`. The key is sent as `Authorization: Bearer <key>`.
 
 **2. x402, in USDC, over plain HTTP.** No account is needed. A call without a key answers HTTP 402 with an x402 v2 challenge in the `PAYMENT-REQUIRED` header. To pay, sign one of its `accepts` (USDC on Base, Polygon or Arbitrum) and retry the same URL with `PAYMENT-SIGNATURE`. **This package does not sign x402 payments; it uses API keys only.** To pay per call, call the REST routes below with an x402 client (see [docs.x402.org](https://docs.x402.org)), or use the Python client's `X402Payer` (`pip install "quorumz[x402]"`).
 
@@ -28,6 +30,23 @@ The sample is free. Every other route is paid per item returned. An empty page i
 | `getArticle` | `GET /api/agent/v1/articles/{id}` | $0.005 |
 
 Every tool's description states its price, so the model can see it. Lists return 1 item unless the model asks for more (`limit` is at most 50).
+
+### Good news, research agents, the market and reports
+
+`listGoodNews` is always included. The other 18 are added by `quorumzTools({ researchAgents: true })`, because several of them spend the key's credits. All 19 are generated from the MCP server's own tool list (`scripts/sync-agent-tools.mjs` writes `src/agent-tools.generated.ts`). Each has the MCP tool's description and input schema, and calls the matching REST route with the API key. Their inputs are the MCP tools' argument names in `snake_case`, checked against the MCP schema before any request is sent. A refusal (`no_credits`, `price_changed`, a missing agent) throws with the server's `message`, `next_step` and `url`, so the model can tell the user what to do.
+
+| Tool | Route | Price |
+|---|---|---|
+| `listGoodNews` | `GET /api/agent/v1/events?stream=good_news` | $0.005 per story |
+| `proposeSearchAgent`, `refineSearchAgent`, `readSearchAgentProposal` | `/search-agents/proposals…` | free (a priced proposal; nothing is created) |
+| `createSearchAgent` | `POST /search-agents/proposals/{id}/approve` | the quoted price a day, from credits, after a free start |
+| `listSearchAgents`, `readSearchAgent`, `readSearchAgentFirstRun`, `updateSearchAgent`, `paySearchAgent` | `/search-agents/{handle}…` | free, except `paySearchAgent` (one day) |
+| `findResearchAgents` | `GET /search-agents/market` | free, no key |
+| `subscribeResearchAgent`, `listSubscriptions`, `changeResearchAgentSubscription`, `unsubscribeResearchAgent` | `/search-agents/…/subscriptions` | the agent's price a day, after a quote |
+| `runResearchAgentOnce`, `readResearchAgentRun` | `/search-agents/{handle}/runs` | one run's quoted price |
+| `listResearchAgentReports`, `setResearchAgentReports` | `/search-agents/{handle}/reports` | $0.02 an email report, $0.005 a webhook report |
+
+Tools that spend credits quote first and act only with the quoted price echoed back, so a model has to show the price to its human before anything is charged.
 
 ## Example: `generateText` with Claude
 
@@ -129,7 +148,7 @@ Every method takes an optional last argument `{ signal }` to cancel the request.
 
 ## MCP server
 
-The same feeds are also served as a remote MCP server at **`https://api.quorumz.com/mcp`** (streamable HTTP), listed in the official MCP Registry as `com.quorumz.api/sense`. Its tools are `search_quorums`, `list_alpha_events`, `list_news`, `get_quorum`, `get_article` and `sample_quorum` (free). Connect any MCP client to it and send the same API key as `Authorization: Bearer <key>`. x402 pay-per-call works on the HTTP routes, not on the MCP server.
+The same feeds are also served as a remote MCP server at **`https://api.quorumz.com/mcp`** (streamable HTTP), listed in the official MCP Registry as `com.quorumz.api/sense`. It has the same 25 tools as this package, in `snake_case` (`search_quorums`, `list_good_news`, `propose_search_agent`, …). Connect any MCP client to it and send the same API key as `Authorization: Bearer <key>`. x402 pay-per-call works on the HTTP routes, not on the MCP server.
 
 ## Publishing
 
@@ -157,6 +176,7 @@ npm test            # vitest, with a fake fetch; no network
 npm run typecheck   # tsc --noEmit
 npm run build       # tsup: ESM, CJS and .d.ts in dist/
 npm run smoke -- --live   # the built package against the live API, with no key
+node scripts/sync-agent-tools.mjs   # regenerate the 19 generated tools from the live MCP server
 ```
 
 ## Links

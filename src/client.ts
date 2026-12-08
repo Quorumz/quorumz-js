@@ -145,12 +145,38 @@ export class QuorumzClient {
   }
 
   async #get<T>(path: string, params?: Params, request?: RequestOptions): Promise<T> {
+    return this.#request<T>("GET", path, params, undefined, request);
+  }
+
+  /**
+   * Any agent API route: the research agents, the market, subscriptions and reports
+   * (`/api/agent/v1/search-agents/...`), which need the API key. A refusal (no credits,
+   * a price that changed, a missing agent) throws an {@link APIError} whose message
+   * carries the server's `message`, `error` code and `next_step`.
+   */
+  async request<T = unknown>(
+    method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
+    path: string,
+    options: { query?: Params; body?: Record<string, unknown> } = {},
+    request?: RequestOptions,
+  ): Promise<T> {
+    return this.#request<T>(method, path, options.query, options.body, request);
+  }
+
+  async #request<T>(
+    method: string,
+    path: string,
+    params: Params | undefined,
+    payload: Record<string, unknown> | undefined,
+    request?: RequestOptions,
+  ): Promise<T> {
     const url = this.baseUrl + path + query(params);
     const headers: Record<string, string> = {
       Accept: "application/json",
       "User-Agent": `quorumz-ai-sdk/${VERSION}`,
     };
     if (this.#apiKey) headers.Authorization = `Bearer ${this.#apiKey}`;
+    if (payload !== undefined) headers["Content-Type"] = "application/json";
 
     const controller = new AbortController();
     let timedOut = false;
@@ -166,11 +192,16 @@ export class QuorumzClient {
     let response: Response;
     let text: string;
     try {
-      response = await this.#fetch(url, { method: "GET", headers, signal: controller.signal });
+      response = await this.#fetch(url, {
+        method,
+        headers,
+        signal: controller.signal,
+        ...(payload !== undefined ? { body: JSON.stringify(payload) } : {}),
+      });
       text = await response.text();
     } catch (error) {
       if (timedOut) {
-        throw new QuorumzError(`Quorumz did not answer within ${this.timeoutMs} ms (GET ${path}).`, { cause: error });
+        throw new QuorumzError(`Quorumz did not answer within ${this.timeoutMs} ms (${method} ${path}).`, { cause: error });
       }
       throw error;
     } finally {
@@ -198,6 +229,16 @@ function errorFor(response: Response, body: unknown, hasApiKey: boolean): APIErr
   const reason = serverReason(body);
   const keysUrl = isObject(body) && typeof body.get_a_key === "string" ? body.get_a_key : KEYS_URL;
 
+  if (status === 401 && isObject(body) && typeof body.message === "string" && body.message) {
+    // A route that needs a key (the research agents) says why and what to do: pass that on as is.
+    // x402 does not pay these routes, so it is not offered.
+    return new PaymentRequiredError(`Quorumz needs an API key here (${reason ?? "unauthorized"}).${refusalDetail(body)}`, {
+      status,
+      body,
+      reason,
+      keysUrl,
+    });
+  }
   if (status === 401) {
     return new PaymentRequiredError(
       `Quorumz rejected the API key (${reason ?? "unauthorized"}). Check the key you passed or ` +
@@ -213,9 +254,9 @@ function errorFor(response: Response, body: unknown, hasApiKey: boolean): APIErr
       hasApiKey && (reason === "no_credits" || reason === "trial_over")
         ? `This API key has no free calls or credits left (${reason}). ${costs}` +
           `Add credits by card at ${keysUrl}. ${X402_NOTE}`
-        : `Payment required. ${costs}Get an API key at ${keysUrl} (free trial: 100 calls over 7 days, ` +
-          `then credits by card) and pass it as apiKey or set ${API_KEY_ENV}. ${X402_NOTE}`;
-    return new PaymentRequiredError(message, {
+        : `Payment required. ${costs}Get an API key at ${keysUrl} (it starts with $30 of free credit, no card; ` +
+          `then credits by card or PayPal) and pass it as apiKey or set ${API_KEY_ENV}. ${X402_NOTE}`;
+    return new PaymentRequiredError(challenge ? message : message + refusalDetail(body), {
       status,
       body,
       reason,
@@ -231,14 +272,29 @@ function errorFor(response: Response, body: unknown, hasApiKey: boolean): APIErr
   }
   if (status === 404) {
     return new NotFoundError(
-      `Not found (${reason ?? "not_found"}). A missing quorum or article is not charged.`,
+      `Not found (${reason ?? "not_found"}). Nothing is charged for it.${refusalDetail(body)}`,
       { status, body },
     );
   }
   return new APIError(
-    `Quorumz API error (HTTP ${status}): ${reason ?? (response.statusText || "no details")}`,
+    `Quorumz API error (HTTP ${status}): ${reason ?? (response.statusText || "no details")}` +
+      (refusalDetail(body) ? `.${refusalDetail(body)}` : ""),
     { status, body },
   );
+}
+
+/**
+ * What a refusal of the research-agent routes says to do next: its `message` (for a person),
+ * `next_step` and `url`, so the model can act on it as an MCP client would.
+ */
+function refusalDetail(body: unknown): string {
+  if (!isObject(body)) return "";
+  const parts = ["message", "next_step", "url"]
+    .map((key) => body[key])
+    .filter((value): value is string => typeof value === "string" && value.trim() !== "");
+  // `details` carries what the model needs to act: a price_changed refusal's new quote, for one.
+  if (isObject(body.details) || Array.isArray(body.details)) parts.push(`Details: ${JSON.stringify(body.details).slice(0, 2000)}`);
+  return parts.length ? ` ${parts.join(" ")}` : "";
 }
 
 function readEnv(name: string): string | undefined {

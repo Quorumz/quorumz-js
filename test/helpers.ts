@@ -8,7 +8,9 @@ export interface FakeResponse {
 
 export interface RecordedCall {
   url: string;
+  method: string;
   headers: Record<string, string>;
+  body: unknown;
   signal: AbortSignal | undefined;
 }
 
@@ -22,7 +24,9 @@ export function fakeFetch(...responses: FakeResponse[]) {
     });
     calls.push({
       url: String(input),
+      method: init?.method ?? "GET",
       headers,
+      body: typeof init?.body === "string" ? JSON.parse(init.body) : undefined,
       signal: init?.signal ?? undefined,
     });
     const next = responses.length > 1 ? responses.shift()! : (responses[0] ?? {});

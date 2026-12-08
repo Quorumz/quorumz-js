@@ -1,6 +1,7 @@
-import { tool, type Tool } from "ai";
+import { jsonSchema, tool, type Tool } from "ai";
 import { z } from "zod";
 
+import { AGENT_TOOL_SPECS, type AgentToolName, type AgentToolSpec } from "./agent-tools.generated.js";
 import { QuorumzClient, type QuorumzClientOptions } from "./client.js";
 import type { AlphaPage, Article, NewsPage, Quorum, QuorumPage } from "./types.js";
 
@@ -52,9 +53,29 @@ export type QuorumzTools = {
   getQuorum: QuorumzTool<GetQuorumInput, Quorum>;
   getArticle: QuorumzTool<GetArticleInput, Article>;
   sampleQuorum: QuorumzTool<SampleQuorumInput, QuorumPage>;
+  listGoodNews: QuorumzTool<AgentToolInput, unknown>;
 };
 
-export type QuorumzToolsOptions = QuorumzClientOptions;
+/** The research-agent, market, subscription and report tools: `quorumzTools({ researchAgents: true })`. */
+export type ResearchAgentTools = {
+  [NAME in Exclude<AgentToolName, "listGoodNews">]: QuorumzTool<AgentToolInput, unknown>;
+};
+
+/**
+ * The input of a generated tool (good news, research agents, the market, subscriptions,
+ * reports): the MCP tool's arguments, checked against its JSON Schema (see `AGENT_TOOL_SPECS`).
+ */
+export type AgentToolInput = Record<string, unknown>;
+
+export interface QuorumzToolsOptions extends QuorumzClientOptions {
+  /**
+   * Also return the 18 research-agent tools: propose and create agents, read them, the market,
+   * subscriptions, one-off runs and reports. Several of them spend the key's credits (each quotes
+   * first and acts only with the quoted price echoed back). Off by default, so the default tools
+   * only read.
+   */
+  researchAgents?: boolean;
+}
 
 const VIEWPOINTS =
   "A quorum is one news story split into the distinct viewpoints people hold about it; each viewpoint " +
@@ -112,10 +133,19 @@ function define<INPUT, OUTPUT>(definition: {
  * message to the model as the tool's error and the model can tell the user
  * how to get a key.
  */
-export function quorumzTools(options: QuorumzToolsOptions = {}): QuorumzTools {
+export function quorumzTools(options: QuorumzToolsOptions & { researchAgents: true }): QuorumzTools & ResearchAgentTools;
+export function quorumzTools(options?: QuorumzToolsOptions): QuorumzTools;
+export function quorumzTools(options: QuorumzToolsOptions = {}): QuorumzTools | (QuorumzTools & ResearchAgentTools) {
   const client = new QuorumzClient(options);
+  const generated = Object.fromEntries(
+    AGENT_TOOL_SPECS.filter((spec) => options.researchAgents || spec.name === "listGoodNews").map((spec) => [
+      spec.name,
+      agentTool(client, spec),
+    ]),
+  ) as Pick<QuorumzTools, "listGoodNews"> & Partial<ResearchAgentTools>;
 
   return {
+    ...generated,
     searchQuorums: define<SearchQuorumsInput, QuorumPage>({
       description:
         "Current news stories (quorums) about a country or the whole world, newest first. " +
@@ -203,4 +233,115 @@ export function quorumzTools(options: QuorumzToolsOptions = {}): QuorumzTools {
       execute: (_input, execution) => client.sample({ signal: execution?.abortSignal }),
     }),
   };
+}
+
+/**
+ * One generated tool (good news, research agents, the market, subscriptions, reports): the
+ * MCP tool's description and input schema, sent to its REST route. Arguments go to the path,
+ * the query (arrays comma-separated) or the JSON body, as the spec says; null and absent ones
+ * are left out, so the server applies its defaults.
+ */
+function agentTool(client: QuorumzClient, spec: AgentToolSpec): QuorumzTool<AgentToolInput, unknown> {
+  return define<AgentToolInput, unknown>({
+    description: spec.description,
+    inputSchema: jsonSchema<AgentToolInput>(spec.inputSchema, {
+      // The server validates fully and refuses with a reason; this catches a bad argument before a
+      // request is sent (a handle of "..", for one, would otherwise reach another route).
+      validate: (value) => {
+        const problem = check(value ?? {}, spec.inputSchema, "input");
+        return problem
+          ? { success: false, error: new TypeError(`${spec.name}: ${problem}`) }
+          : { success: true, value: (value ?? {}) as AgentToolInput };
+      },
+    }) as unknown as z.ZodType<AgentToolInput>,
+    execute: async (input, execution) => {
+      let path = spec.path;
+      const query: Record<string, string | number | undefined> = { ...spec.fixed };
+      const body: Record<string, unknown> = {};
+      const problem = check(input ?? {}, spec.inputSchema, "input");
+      if (problem) throw new TypeError(`${spec.name}: ${problem}`);
+      for (const [arg, place] of Object.entries(spec.args)) {
+        const value = input[arg];
+        if (value === undefined || value === null) continue;
+        if (place.in === "path") path = path.replace(`{${place.name}}`, encodeURIComponent(String(value)));
+        else if (place.in === "query") query[place.name] = Array.isArray(value) ? value.join(",") : (value as string | number);
+        else body[place.name] = value;
+      }
+      if (/\{[a-z_]+\}/.test(path)) throw new TypeError(`${spec.name}: missing ${path.match(/\{([a-z_]+)\}/)![1]}`);
+      const hasBody = spec.method !== "GET" && spec.method !== "DELETE";
+      return client.request(spec.method, path, { query, ...(hasBody ? { body } : {}) }, { signal: execution?.abortSignal });
+    },
+  });
+}
+
+type Schema = {
+  type?: string;
+  anyOf?: Schema[];
+  properties?: Record<string, Schema>;
+  required?: readonly string[];
+  items?: Schema;
+  enum?: readonly unknown[];
+  pattern?: string;
+  minimum?: number;
+  maximum?: number;
+  minLength?: number;
+  maxLength?: number;
+  minItems?: number;
+};
+
+/**
+ * The first way `value` breaks `schema`, or undefined. Covers what the MCP tools' schemas use:
+ * type (with anyOf for nullable), required, enum, pattern, number and length bounds, array items.
+ */
+function check(value: unknown, schema: Schema, at: string): string | undefined {
+  if (schema.anyOf) {
+    return schema.anyOf.some((option) => check(value, option, at) === undefined)
+      ? undefined
+      : `${at} has the wrong type or value`;
+  }
+  switch (schema.type) {
+    case "null":
+      return value === null ? undefined : `${at} must be null`;
+    case "string":
+      if (typeof value !== "string") return `${at} must be a string`;
+      if (schema.minLength !== undefined && value.length < schema.minLength) return `${at} is too short`;
+      if (schema.maxLength !== undefined && value.length > schema.maxLength) return `${at} is too long`;
+      if (schema.pattern !== undefined && !new RegExp(schema.pattern).test(value)) return `${at} is not in the expected form`;
+      break;
+    case "integer":
+    case "number":
+      if (typeof value !== "number" || Number.isNaN(value)) return `${at} must be a number`;
+      if (schema.type === "integer" && !Number.isInteger(value)) return `${at} must be a whole number`;
+      if (schema.minimum !== undefined && value < schema.minimum) return `${at} must be at least ${schema.minimum}`;
+      if (schema.maximum !== undefined && value > schema.maximum) return `${at} must be at most ${schema.maximum}`;
+      break;
+    case "boolean":
+      if (typeof value !== "boolean") return `${at} must be true or false`;
+      break;
+    case "array":
+      if (!Array.isArray(value)) return `${at} must be a list`;
+      if (schema.minItems !== undefined && value.length < schema.minItems) return `${at} needs at least ${schema.minItems}`;
+      if (schema.items) {
+        for (const [i, item] of value.entries()) {
+          const problem = check(item, schema.items, `${at}[${i}]`);
+          if (problem) return problem;
+        }
+      }
+      break;
+    case "object": {
+      if (value === null || typeof value !== "object" || Array.isArray(value)) return `${at} must be an object`;
+      const record = value as Record<string, unknown>;
+      for (const name of schema.required ?? []) {
+        if (record[name] === undefined || record[name] === null) return `missing ${name}`;
+      }
+      for (const [name, sub] of Object.entries(schema.properties ?? {})) {
+        if (record[name] === undefined) continue;
+        const problem = check(record[name], sub, name);
+        if (problem) return problem;
+      }
+      break;
+    }
+  }
+  if (schema.enum && !schema.enum.includes(value)) return `${at} must be one of ${schema.enum.join(", ")}`;
+  return undefined;
 }

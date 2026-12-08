@@ -1,6 +1,6 @@
 {
   "name": "@quorumz/ai-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Vercel AI SDK tools for the Sense by Quorumz agent API: geo-tagged world news split into viewpoints, with the posts supporting each.",
   "keywords": [
     "quorumz",

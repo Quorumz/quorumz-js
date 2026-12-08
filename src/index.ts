@@ -8,6 +8,7 @@
 
 export {
   quorumzTools,
+  type AgentToolInput,
   type GetArticleInput,
   type GetQuorumInput,
   type ListAlphaEventsInput,
@@ -15,6 +16,7 @@ export {
   type QuorumzTool,
   type QuorumzTools,
   type QuorumzToolsOptions,
+  type ResearchAgentTools,
   type SampleQuorumInput,
   type SearchQuorumsInput,
 } from "./tools.js";
@@ -53,4 +55,5 @@ export type {
   SupportBySource,
   Viewpoint,
 } from "./types.js";
+export { AGENT_TOOL_SPECS, type AgentToolName, type AgentToolSpec } from "./agent-tools.generated.js";
 export { VERSION } from "./version.js";

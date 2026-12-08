@@ -231,7 +231,7 @@ describe("error mapping", () => {
     const client = new QuorumzClient({ apiKey: "qz_pk_live_abc", fetch });
     const error = (await client.quorum("qrm_missing").catch((e: unknown) => e)) as NotFoundError;
     expect(error).toBeInstanceOf(NotFoundError);
-    expect(error.message).toBe("Not found (not_found). A missing quorum or article is not charged.");
+    expect(error.message).toBe("Not found (not_found). Nothing is charged for it.");
   });
 
   it("maps other statuses to APIError with the server's reason", async () => {
