@@ -1202,7 +1202,7 @@ export const AGENT_TOOL_SPECS = [
   {
     "name": "runResearchAgentOnce",
     "mcpName": "run_research_agent_once",
-    "description": "Buy one run of a listed research agent now, off its schedule: every search it has, then its stories. Call first without confirm: the quote has price_usd (our cost of a run × 2 × 1.5, at least $0.02), min_interval_minutes (one run per that interval) and next_allowed_at. Never confirm a price your human has not approved: then call again with confirm true, price_usd exactly as quoted and an idempotency_key. Charged at once from the credits and refunded in full if no search answers. Then call readResearchAgentRun every poll_after_seconds. Refusals: price_changed, no_credits, run_too_soon (details.retry_at), not_ready, own_agent, not_listed, agent_paused.",
+    "description": "Buy one run of a listed research agent now, off its schedule: every search it has, then its stories. Call first without confirm: the quote has price_usd (the price of this one run, at least $0.02), min_interval_minutes (one run per that interval) and next_allowed_at. Never confirm a price your human has not approved: then call again with confirm true, price_usd exactly as quoted and an idempotency_key. Charged at once from the credits and refunded in full if no search answers. Then call readResearchAgentRun every poll_after_seconds. Refusals: price_changed, no_credits, run_too_soon (details.retry_at), not_ready, own_agent, not_listed, agent_paused.",
     "inputSchema": {
       "properties": {
         "handle": {
