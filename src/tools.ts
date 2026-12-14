@@ -69,7 +69,7 @@ export type AgentToolInput = Record<string, unknown>;
 
 export interface QuorumzToolsOptions extends QuorumzClientOptions {
   /**
-   * Also return the 18 research-agent tools: propose and create agents, read them, the market,
+   * Also return the 19 research-agent tools: propose and create agents, read them, the market and its free example reports,
    * subscriptions, one-off runs and reports. Several of them spend the key's credits (each quotes
    * first and acts only with the quoted price echoed back). Off by default, so the default tools
    * only read.

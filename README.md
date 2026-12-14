@@ -33,7 +33,7 @@ Every tool's description states its price, so the model can see it. Lists return
 
 ### Good news, research agents, the market and reports
 
-`listGoodNews` is always included. The other 18 are added by `quorumzTools({ researchAgents: true })`, because several of them spend the key's credits. All 19 are generated from the MCP server's own tool list (`scripts/sync-agent-tools.mjs` writes `src/agent-tools.generated.ts`). Each has the MCP tool's description and input schema, and calls the matching REST route with the API key. Their inputs are the MCP tools' argument names in `snake_case`, checked against the MCP schema before any request is sent. A refusal (`no_credits`, `price_changed`, a missing agent) throws with the server's `message`, `next_step` and `url`, so the model can tell the user what to do.
+`listGoodNews` is always included. The other 19 are added by `quorumzTools({ researchAgents: true })`, because several of them spend the key's credits. All 20 are generated from the MCP server's own tool list (`scripts/sync-agent-tools.mjs` writes `src/agent-tools.generated.ts`). Each has the MCP tool's description and input schema, and calls the matching REST route with the API key. Their inputs are the MCP tools' argument names in `snake_case`, checked against the MCP schema before any request is sent. A refusal (`no_credits`, `price_changed`, a missing agent) throws with the server's `message`, `next_step` and `url`, so the model can tell the user what to do.
 
 | Tool | Route | Price |
 |---|---|---|
@@ -42,6 +42,7 @@ Every tool's description states its price, so the model can see it. Lists return
 | `createSearchAgent` | `POST /search-agents/proposals/{id}/approve` | the quoted price a day, from credits, after a free start |
 | `listSearchAgents`, `readSearchAgent`, `readSearchAgentFirstRun`, `updateSearchAgent`, `paySearchAgent` | `/search-agents/{handle}…` | free, except `paySearchAgent` (one day) |
 | `findResearchAgents` | `GET /search-agents/market` | free, no key |
+| `readResearchAgentExample` | `GET /search-agents/market/{handle}/example` | free, no key (a listed agent's example report, a day late) |
 | `subscribeResearchAgent`, `listSubscriptions`, `changeResearchAgentSubscription`, `unsubscribeResearchAgent` | `/search-agents/…/subscriptions` | the agent's price a day, after a quote |
 | `runResearchAgentOnce`, `readResearchAgentRun` | `/search-agents/{handle}/runs` | one run's quoted price |
 | `listResearchAgentReports`, `setResearchAgentReports` | `/search-agents/{handle}/reports` | $0.02 an email report, $0.005 a webhook report |
@@ -176,7 +177,7 @@ npm test            # vitest, with a fake fetch; no network
 npm run typecheck   # tsc --noEmit
 npm run build       # tsup: ESM, CJS and .d.ts in dist/
 npm run smoke -- --live   # the built package against the live API, with no key
-node scripts/sync-agent-tools.mjs   # regenerate the 19 generated tools from the live MCP server
+node scripts/sync-agent-tools.mjs   # regenerate the 20 generated tools from the live MCP server
 ```
 
 ## Links

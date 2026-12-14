@@ -31,6 +31,7 @@ const ROUTES = {
   list_search_agents: { method: "GET", path: SA },
   read_search_agent_first_run: { method: "GET", path: `${SA}/{handle}/first-run` },
   find_research_agents: { method: "GET", path: `${SA}/market` },
+  read_research_agent_example: { method: "GET", path: `${SA}/market/{handle}/example` },
   read_search_agent: { method: "GET", path: `${SA}/{handle}` },
   subscribe_research_agent: { method: "POST", path: `${SA}/{handle}/subscriptions` },
   list_subscriptions: { method: "GET", path: `${SA}/subscriptions` },

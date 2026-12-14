@@ -14,8 +14,8 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("the generated tools", () => {
-  it("are the MCP server's other 19 tools, with no snake_case tool names left in what the model reads", () => {
-    expect(AGENT_TOOL_SPECS).toHaveLength(19);
+  it("are the MCP server's other 20 tools, with no snake_case tool names left in what the model reads", () => {
+    expect(AGENT_TOOL_SPECS).toHaveLength(20);
     const mcpNames = AGENT_TOOL_SPECS.map((s) => s.mcpName);
     for (const spec of AGENT_TOOL_SPECS) {
       const read = JSON.stringify([spec.description, spec.inputSchema]).replace(/"title":"[a-z_]+Arguments"/g, "");
@@ -30,7 +30,7 @@ describe("the generated tools", () => {
       ["searchQuorums", "listAlphaEvents", "listNews", "getQuorum", "getArticle", "sampleQuorum", "listGoodNews"].sort(),
     );
     const all = quorumzTools({ apiKey: "qz_pk_live_abc", fetch: fakeFetch().fetch, researchAgents: true });
-    expect(Object.keys(all)).toHaveLength(25);
+    expect(Object.keys(all)).toHaveLength(26);
   });
 
   it("refuse a bad argument before sending anything", async () => {
@@ -81,6 +81,7 @@ describe("the generated tools", () => {
     await tools.changeResearchAgentSubscription.execute({ subscription_id: 7, tier: "6h" });
     await tools.unsubscribeResearchAgent.execute({ subscription_id: 7 });
     await tools.setResearchAgentReports.execute({ handle: "lebanon-water", channel: "email", cadence: "daily", hour: 8 });
+    await tools.readResearchAgentExample.execute({ handle: "lebanon-water" });
 
     expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual([
       `POST ${SA}/proposals`,
@@ -91,6 +92,7 @@ describe("the generated tools", () => {
       `PATCH ${SA}/subscriptions/7`,
       `DELETE ${SA}/subscriptions/7`,
       `PUT ${SA}/lebanon-water/reports`,
+      `GET ${SA}/market/lebanon-water/example`,
     ]);
     expect(calls[0]!.body).toEqual({ brief: "Port strikes in Rotterdam" });  // a null plan is left to the server
     expect(calls[1]!.body).toEqual({ text: "add Antwerp" });  // the MCP argument `feedback` is `text` over REST
